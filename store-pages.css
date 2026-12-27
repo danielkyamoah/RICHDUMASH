@@ -61,3 +61,6 @@
 .shop-intro h1{font-size:clamp(62px,9vw,140px);line-height:.9;margin:18px 0}
 .shop-intro p{font-size:clamp(16px,1.5vw,20px);color:var(--muted);line-height:1.5;max-width:580px}
 @media(max-width:680px){.footer-main{grid-template-columns:1fr 1fr;gap:22px}.footer-main>div:first-child{grid-column:1/-1}.site-footer{padding:28px 5% 18px}}
+@media(max-width:680px){
+ *,*::before,*::after{box-sizing:border-box!important}
+}
