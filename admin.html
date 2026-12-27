@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f1e9"><title>Store Admin — RichDumash’s Clothing</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="store-pages.css">
+<script src="config.js" defer></script><script src="pricing.js" defer></script><script src="sizes.js" defer></script><script src="admin.js" defer></script></head>
+<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">R</span><span class="brand-name">RichDumash’s<small>CLOTHING</small></span></a><a class="text-link" href="index.html">Back to store</a></header>
+<main class="admin-layout"><div class="eyebrow"><span class="line"></span> STORE MANAGEMENT</div><div class="page-heading"><h1>Admin studio.</h1></div>
+<p class="help">Manage product photos and the founder’s story.</p>
+<p id="admin-status" class="notice" role="status" aria-live="polite" hidden></p>
+<div id="config-notice" class="notice" hidden>Connect your Supabase project in <strong>config.js</strong> to enable the dashboard. See the README for setup.</div>
+<section class="panel" id="login-panel" hidden><h2>Sign in</h2><form id="login-form">
+<label class="field">Email<input type="email" id="email" autocomplete="username" required></label>
+<label class="field">Password<input type="password" id="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit">Sign in</button></form></section>
+<div id="studio" hidden>
+<div class="admin-actions"><span class="help" id="signed-in"></span><button class="secondary" id="sign-out">Sign out</button></div>
+<div class="admin-columns"><section class="panel"><h2 id="form-title">Add a product</h2>
+<form id="product-form"><label class="field">Product name<input id="product-name" maxlength="100" required></label>
+<label class="field">Section<select id="product-category" required></select></label>
+<fieldset id="size-field" class="size-field"><legend>Available sizes</legend><div class="size-options">
+<label><input type="checkbox" name="sizes" value="S"> S</label>
+<label><input type="checkbox" name="sizes" value="M"> M</label>
+<label><input type="checkbox" name="sizes" value="L"> L</label>
+<label><input type="checkbox" name="sizes" value="XL"> XL</label>
+<label><input type="checkbox" name="sizes" value="XXL"> XXL</label>
+</div></fieldset>
+<label class="field">Price (GH₵)<input id="product-price" type="number" min="0" max="999999.99" step="0.01" placeholder="e.g. 150.00"></label>
+<p class="help">Leave blank to show “Price on request”.</p>
+<label class="field">Stock status<select id="product-stock"><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option><option value="coming_soon">New stock arriving</option></select></label>
+<label class="field">Expected arrival (optional)<input id="product-arrival" maxlength="100" placeholder="e.g. Next Friday"></label>
+<label class="field">Description<textarea id="product-description" maxlength="1000"></textarea></label>
+<label class="field">Product photo<input type="file" id="product-file" accept="image/jpeg,image/png,image/webp"></label>
+<p class="help">JPG, PNG or WebP, up to 5 MB. A photo is required for a new product.</p>
+<img id="preview" alt="Product photo preview" hidden style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px 0">
+<div class="admin-actions"><button class="primary" id="save-product" type="submit">Publish product</button><button class="secondary" type="button" id="cancel-edit" hidden>Cancel edit</button></div></form></section>
+<section class="panel"><h2>Products</h2><div class="admin-list" id="admin-list"></div></section></div>
+<section class="panel"><h2>Founder’s story</h2><form id="profile-form">
+<label class="field">Her name<input id="founder-name" maxlength="100"></label>
+<label class="field">Headline<input id="founder-headline" maxlength="140"></label>
+<label class="field">Her story<textarea id="founder-bio" maxlength="5000" rows="7"></textarea></label>
+<label class="field">Portrait<input type="file" id="founder-file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="primary" type="submit">Publish story</button><p id="story-status" class="notice" role="status" aria-live="polite" hidden></p></form></section>
+</div></main></body></html>
