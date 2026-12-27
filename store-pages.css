@@ -50,6 +50,8 @@
 .footer-contact #contact-whatsapp svg{width:18px;height:18px}
 .footer-bottom{max-width:1408px;margin:28px auto 0;padding-top:16px;border-top:1px solid #ffffff30;display:flex;justify-content:space-between;gap:12px;color:#e2cbd5;font-size:12px}
 .category-shortcuts{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.shop-all-link{flex-shrink:0;box-shadow:0 5px 14px #68123930}
+@media(max-width:680px){.shop-all-link{margin-top:16px}}
 .category-shortcuts h3{font:400 26px Georgia,serif;letter-spacing:-.04em;margin:0 0 14px}
 .category-shortcuts nav{display:flex;flex-wrap:wrap;gap:8px}
 .category-shortcuts a{padding:9px 15px;border:1px solid var(--line);border-radius:24px;font-size:13px;font-weight:600;transition:background .2s,color .2s}
