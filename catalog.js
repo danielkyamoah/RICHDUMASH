@@ -18,9 +18,12 @@ if (StoreBackend.configured) {
     document.querySelector('.art-top span:last-child').textContent=String(featured+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0');
     document.querySelector('#prev').disabled=list.length<2;document.querySelector('#next').disabled=list.length<2;
   };
-  (async () => {
+  let loading=false;
+  const loadCatalog=async (quiet=false) => {
+    if(loading)return;
+    loading=true;
     const grid = document.querySelector('#product-grid');
-    grid.innerHTML = '<p class="catalog-message">Loading the collection…</p>';
+    if(!quiet)grid.innerHTML = '<p class="catalog-message">Loading the collection…</p>';
     try {
       const data = await StoreBackend.read('catalog.json', []);
       if (!Array.isArray(data)) throw new Error('Invalid catalog.');
@@ -32,6 +35,7 @@ if (StoreBackend.configured) {
       })));
       publishedFeatures = categories.slice(0,3);
       if(publishedFeatures.length) features.splice(0,features.length,...publishedFeatures.map(p=>p.name));
+      else features.splice(0,features.length,'Hoodies','Sneakers','Jeans');
       featured=0;renderFeature();
       // Restore only items that still exist in the published catalog.
       try {
@@ -43,12 +47,15 @@ if (StoreBackend.configured) {
         }
       } catch (e) { bag = {}; }
       const section=new URLSearchParams(location.search).get('section');
-      selected = StoreBackend.categories.includes(section)?section:'All';
+      if(!quiet)selected = StoreBackend.categories.includes(section)?section:'All';
       renderFilters(); renderGrid(); updateCount();
     } catch (error) {
-      grid.innerHTML = '<p class="catalog-message">The collection could not be loaded. Please refresh to try again.</p>';
-    }
-  })();
+      if(!quiet){const message=document.createElement('p');message.className='catalog-message';message.textContent='The collection could not be loaded. '+(error.message||'Please refresh to try again.');grid.replaceChildren(message);}
+    } finally {loading=false;}
+  };
+  loadCatalog();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCatalog(true)});
+  window.addEventListener('pageshow',event=>{if(event.persisted)loadCatalog(true)});
   renderFilters = function () {
     document.querySelector('#filters').innerHTML = ['All',...StoreBackend.categories].map(g =>
       '<button class="filter '+(g===selected?'active':'')+'" aria-pressed="'+(g===selected)+'" data-filter="'+g+'">'+g+'</button>').join('');
@@ -63,6 +70,7 @@ if (StoreBackend.configured) {
       const card=document.createElement('article');card.className='product-card enter';
       const picture=document.createElement('div');picture.className='product-image photo-product';
       const img=document.createElement('img');img.src=StoreBackend.publicUrl(c.imagePath);img.alt=c.name;img.loading='lazy';picture.append(img);
+      img.addEventListener('error',()=>{img.hidden=true;const notice=document.createElement('span');notice.className='photo-unavailable';notice.textContent='Photo unavailable';picture.append(notice);},{once:true});
       const badge=document.createElement('span');badge.className='stock-badge '+c.stock;
       badge.textContent=({in_stock:'In stock',out_of_stock:'Out of stock',coming_soon:'New stock arriving'})[c.stock];
       picture.append(badge);

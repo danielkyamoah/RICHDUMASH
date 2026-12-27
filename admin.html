@@ -13,6 +13,8 @@
 <button class="primary" type="submit">Sign in</button></form></section>
 <div id="studio" hidden>
 <div class="admin-actions"><span class="help" id="signed-in"></span><button class="secondary" id="sign-out">Sign out</button></div>
+<button class="secondary" id="retry-content" type="button" hidden>Retry loading store content</button>
+<div id="admin-editors">
 <div class="admin-columns"><section class="panel"><h2 id="form-title">Add a product</h2>
 <form id="product-form"><label class="field">Product name<input id="product-name" maxlength="100" required></label>
 <label class="field">Section<select id="product-category" required></select></label>
@@ -39,4 +41,5 @@
 <label class="field">Her story<textarea id="founder-bio" maxlength="5000" rows="7"></textarea></label>
 <label class="field">Portrait<input type="file" id="founder-file" accept="image/jpeg,image/png,image/webp"></label>
 <button class="primary" type="submit">Publish story</button><p id="story-status" class="notice" role="status" aria-live="polite" hidden></p></form></section>
+</div>
 </div></main></body></html>

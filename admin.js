@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const backend = StoreBackend;
-let db, products = [], profile = {}, editing = null, previewUrl = '';
+let db, products = [], profile = {}, editing = null, previewUrl = '', studioUser = null;
 const sizeInputs=()=>[...document.querySelectorAll('#size-field input[name="sizes"]')];
 function syncSizes(sizes){
   const clothing=StoreSizes.clothing.includes($('#product-category').value);
@@ -37,14 +37,23 @@ function renderProducts(){
   }
 }
 async function loadStudio(user){
+  studioUser=user;
   $('#login-panel').hidden=true;$('#studio').hidden=false;$('#signed-in').textContent='Signed in as '+user.email;
+  $('#admin-editors').inert=true;$('#retry-content').hidden=true;
   try{
     const [catalog,story]=await Promise.all([backend.read('catalog.json',[]),backend.read('profile.json',{})]);
     products=Array.isArray(catalog)?catalog:[];profile=story||{};
     $('#founder-name').value=profile.name||'';$('#founder-headline').value=profile.headline||'';$('#founder-bio').value=profile.bio||'';
-    renderProducts();
-  }catch(e){status(e.message||'Could not load the studio.');$('#studio').hidden=true;}
+    renderProducts();$('#admin-editors').inert=false;status('');
+  }catch(e){
+    const message=e.message||'Could not load store content.';
+    status(/bucket not found/i.test(message)
+      ?'Storage bucket "'+window.STORE_CONFIG.bucket+'" was not found in this Supabase project. Create the bucket, then retry.'
+      :message+' Retry loading before publishing.');
+    $('#retry-content').hidden=false;
+  }
 }
+$('#retry-content').addEventListener('click',()=>{if(studioUser)loadStudio(studioUser)});
 function showLogin(){$('#studio').hidden=true;$('#login-panel').hidden=false;$('#signed-in').textContent='';resetProduct();}
 $('#product-category').replaceChildren(...backend.categories.map(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;return o}));
 $('#product-category').addEventListener('change',()=>syncSizes());
@@ -70,8 +79,9 @@ $('#product-form').addEventListener('submit',async event=>{
     const imagePath=file?await backend.upload(file,'products/'+category.toLowerCase()):current.imagePath;
     const stock=$('#product-stock').value,arrival=stock==='coming_soon'?$('#product-arrival').value.trim():'';
     const item={id:editing||crypto.randomUUID(),name,category,description,imagePath,stock,arrival,priceMinor,sizes};
-    const next=editing?products.map(p=>p.id===editing?item:p):[...products,item];
-    await backend.write('catalog.json',next);products=next;resetProduct();renderProducts();status('Product published.');
+    const next=editing?[item,...products.filter(p=>p.id!==editing)]:[item,...products];
+    await backend.write('catalog.json',next);products=next;resetProduct();renderProducts();status('Product published. ');
+    const link=document.createElement('a');link.href='shop.html?section='+encodeURIComponent(category)+'#shop';link.textContent='View in THE SHOP';link.className='admin-link';$('#admin-status').append(link);
   }catch(e){status(e.message||'Could not publish product.');}finally{busy(false)}
 });
 $('#profile-form').addEventListener('submit',async event=>{
@@ -97,7 +107,7 @@ $('#login-form').addEventListener('submit',async event=>{
   catch(e){status(e.message||'Could not sign in.');}finally{busy(false)}
 });
 $('#sign-out').addEventListener('click',async()=>{
-  const {error}=await db.auth.signOut();if(error){status(error.message);return;}products=[];profile={};showLogin();status('Signed out.');
+  const {error}=await db.auth.signOut();if(error){status(error.message);return;}products=[];profile={};studioUser=null;showLogin();status('Signed out.');
 });
 (async()=>{
   if(!backend.configured){$('#config-notice').hidden=false;return;}

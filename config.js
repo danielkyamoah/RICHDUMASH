@@ -16,8 +16,12 @@ window.StoreBackend = (() => {
   const publicUrl = (path) => config.supabaseUrl.replace(/\/$/,'') + '/storage/v1/object/public/' + encodeURIComponent(config.bucket) + '/' + path.split('/').map(encodeURIComponent).join('/');
   const read = async (path, fallback) => {
     const response = await fetch(publicUrl(path) + '?t=' + Date.now(), {cache:'no-store'});
-    if (response.status === 404 || response.status === 400) return fallback;
-    if (!response.ok) throw new Error('Could not load store content.');
+    if (!response.ok) {
+      const detail=await response.json().catch(()=>({}));
+      const message=String(detail.message||'');
+      if ((response.status===404 || response.status===400) && /object not found|resource not found/i.test(message)) return fallback;
+      throw new Error(message||'Could not load store content (HTTP '+response.status+').');
+    }
     return response.json();
   };
   const write = async (path, value) => {
