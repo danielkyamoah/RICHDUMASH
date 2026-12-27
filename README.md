@@ -30,6 +30,8 @@ Each product has an In stock, Out of stock or New stock arriving status. Incomin
 
 The optional product price is entered in Ghana cedis and stored as integer pesewas. The storefront displays it on product cards and includes an estimated total in the bag and WhatsApp enquiry. Leave the price blank for “Price on request”.
 
+The public navigation includes a full-screen mobile menu and one shopping page at `shop.html`. The homepage shows the first four published products and category shortcuts. Each shortcut opens the shop with that category selected. The shop contains the full catalog, filters, bag and WhatsApp enquiries. Contact details live in the homepage footer.
+
 For Hoodies, Jeans and Shirts, select available sizes from S, M, L, XL and XXL in the editor. Customers choose a size before adding the item to the bag. Existing clothing products need to be edited to add sizes.
 
 The founder’s story form reports whether portrait upload or story saving failed. If saving fails, keep the displayed error message for troubleshooting. The story is published to `profile.json` in the same bucket.

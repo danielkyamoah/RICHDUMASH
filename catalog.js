@@ -3,6 +3,7 @@ if (StoreBackend.configured) {
   const illustratedFeatures = [...categories];
   let publishedFeatures = [];
   renderFeature = function () {
+    if(!document.querySelector('#hero-product'))return;
     const list = publishedFeatures.length ? publishedFeatures : illustratedFeatures.filter(c => features.includes(c.name));
     const c = list[featured % list.length];
     const target = document.querySelector('#hero-product');
@@ -41,7 +42,8 @@ if (StoreBackend.configured) {
           if(p&&p.stock!=='out_of_stock'&&(!p.sizes.length||p.sizes.includes(variant.size))&&Number.isInteger(q)&&q>0&&q<=99)bag[key]=q;
         }
       } catch (e) { bag = {}; }
-      selected = 'All';
+      const section=new URLSearchParams(location.search).get('section');
+      selected = StoreBackend.categories.includes(section)?section:'All';
       renderFilters(); renderGrid(); updateCount();
     } catch (error) {
       grid.innerHTML = '<p class="catalog-message">The collection could not be loaded. Please refresh to try again.</p>';
@@ -54,7 +56,8 @@ if (StoreBackend.configured) {
   renderGrid = function () {
     const grid = document.querySelector('#product-grid');
     grid.replaceChildren();
-    const list = categories.filter(c => selected === 'All' || c.group === selected);
+    const matches = categories.filter(c => selected === 'All' || c.group === selected);
+    const list = document.body.dataset.page==='home'?matches.slice(0,4):matches;
     if (!list.length) { const p=document.createElement('p');p.className='catalog-message';p.textContent='No products in this section yet.';grid.append(p);return; }
     for (const c of list) {
       const card=document.createElement('article');card.className='product-card enter';

@@ -46,5 +46,15 @@
 .footer-contact a:hover,.footer-bottom a:hover{text-decoration:underline}
 .site-footer .socials button,.site-footer .socials a{background:#ffffff14;border-color:#ffffff40;color:#fff5ec}
 .footer-location svg,.footer-contact svg{width:17px;height:17px}
+.footer-contact #contact-whatsapp [data-icon]{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#25a96b;color:white}
+.footer-contact #contact-whatsapp svg{width:18px;height:18px}
 .footer-bottom{max-width:1408px;margin:28px auto 0;padding-top:16px;border-top:1px solid #ffffff30;display:flex;justify-content:space-between;gap:12px;color:#e2cbd5;font-size:12px}
+.category-shortcuts{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.category-shortcuts h3{font:400 26px Georgia,serif;letter-spacing:-.04em;margin:0 0 14px}
+.category-shortcuts nav{display:flex;flex-wrap:wrap;gap:8px}
+.category-shortcuts a{padding:9px 15px;border:1px solid var(--line);border-radius:24px;font-size:13px;font-weight:600;transition:background .2s,color .2s}
+.category-shortcuts a:hover{background:var(--wine);border-color:var(--wine);color:white}
+.shop-intro{padding-top:44px;padding-bottom:30px}
+.shop-intro h1{font-size:clamp(62px,9vw,140px);line-height:.9;margin:18px 0}
+.shop-intro p{font-size:clamp(16px,1.5vw,20px);color:var(--muted);line-height:1.5;max-width:580px}
 @media(max-width:680px){.footer-main{grid-template-columns:1fr 1fr;gap:22px}.footer-main>div:first-child{grid-column:1/-1}.site-footer{padding:28px 5% 18px}}

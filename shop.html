@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f1e9">
+<title>THE SHOP — RichDumash’s Clothing</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="store-pages.css"><link rel="stylesheet" href="navigation.css">
+<script src="art.js" defer></script><script src="config.js" defer></script><script src="pricing.js" defer></script><script src="sizes.js" defer></script><script src="app.js" defer></script><script src="catalog.js" defer></script><script src="navigation.js" defer></script>
+</head><body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">R</span><span class="brand-name">RichDumash’s<small>CLOTHING</small></span></a>
+<nav class="desktop-nav" aria-label="Main navigation"><a href="index.html">Home</a><a class="shop-nav-link" href="shop.html" aria-current="page">THE SHOP</a><a href="about.html">About her</a><a href="index.html#contact">Contact</a></nav>
+<div class="header-actions"><button class="icon-button bag-button" id="open-bag" aria-label="Open shopping bag"><span data-icon="bag"></span><span class="bag-count" id="bag-count">0</span></button><button class="icon-button menu-button" id="menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><span data-icon="menu"></span></button></div></header>
+<main>
+<section class="shop-intro section"><div class="eyebrow"><span class="line"></span> RICHDUMASH’S CLOTHING</div><h1>THE <em>SHOP.</em></h1><p>Browse clothing, footwear and accessories. Choose a size and enquire on WhatsApp.</p></section>
+<section class="shop section" id="shop"><div class="section-heading"><div><div class="eyebrow"><span class="line"></span> THE COLLECTION</div><h2>Browse products<span class="dot">.</span></h2></div></div>
+<div class="filters" id="filters" aria-label="Filter categories"></div><div class="product-grid" id="product-grid"></div></section>
+</main>
+<footer class="site-footer"><div class="footer-bottom"><span>© <span id="year"></span> RichDumash’s Clothing</span><a href="index.html#contact">Contact the store</a><a href="index.html">Home</a></div></footer>
+<dialog id="bag-dialog"><div class="dialog-head"><h2>Your bag</h2><button class="icon-button" id="close-bag" aria-label="Close bag"><span data-icon="close"></span></button></div><div id="bag-items"></div><p id="bag-total" class="bag-total" hidden></p><p class="bag-note">Send your selection to the store to confirm sizes, prices and availability.</p><button class="primary" id="checkout">Enquire on WhatsApp <span data-icon="arrow"></span></button></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>

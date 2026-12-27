@@ -13,7 +13,7 @@ const iconPaths = {
  right:'<path d="m9 5 7 7-7 7"/>',
  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
  phone:'<path d="M7 3 4 5c-2 4 3 12 9 15 3 2 5 1 7-2l-4-4-3 2c-3-1-5-3-6-6l2-3Z"/>',
- chat:'<path d="M21 11a9 9 0 0 1-13 8l-5 2 2-5a9 9 0 1 1 16-5Z"/><path d="M8 11h8"/>',
+ chat:'<path d="M20.6 11.6a8.7 8.7 0 0 1-12.9 7.6L3 20.5l1.3-4.6A8.7 8.7 0 1 1 20.6 11.6Z"/><path d="M8.4 7.4c-.5 0-1.3.9-1.3 1.7 0 2.8 4.2 7 7.1 7 .9 0 1.8-.8 1.9-1.5l.1-1-2.5-1.2-.9 1c-1.4-.6-2.5-1.7-3.2-3.1l.9-.9-1.2-2.4Z" fill="currentColor" stroke="none"/>',
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  minus:'<path d="M5 12h14"/>',
@@ -35,15 +35,16 @@ const categories=[
  {name:'Spectacles',group:'Accessories',color:'#55453e',bg:'#e3d8c9'}
 ];
 const $=s=>document.querySelector(s);
-let selected='All', featured=0, bag={};
+let selected=StoreBackend.categories.includes(new URLSearchParams(location.search).get('section'))?new URLSearchParams(location.search).get('section'):'All', featured=0, bag={};
 try { const saved=JSON.parse(localStorage.getItem('richdumash-bag')||'{}'); for(const item of categories){const q=Number(saved[item.name]);if(Number.isInteger(q)&&q>0&&q<=99)bag[item.name]=q} }catch(e){}
 function saveBag(){try{localStorage.setItem('richdumash-bag',JSON.stringify(bag))}catch(e){}}
 function updateCount(){$('#bag-count').textContent=Object.values(bag).reduce((a,b)=>a+b,0)}
 function renderFilters(){
- $('#filters').innerHTML=['All','Clothing','Footwear','Accessories'].map(g=>'<button class="filter '+(g===selected?'active':'')+'" aria-pressed="'+(g===selected)+'" data-filter="'+g+'">'+g+'</button>').join('');
+ $('#filters').innerHTML=['All',...StoreBackend.categories].map(g=>'<button class="filter '+(g===selected?'active':'')+'" aria-pressed="'+(g===selected)+'" data-filter="'+g+'">'+g+'</button>').join('');
 }
 function renderGrid(){
- const list=categories.filter(c=>selected==='All'||c.group===selected);
+ const matches=categories.filter(c=>selected==='All'||c.group===selected||c.name===selected);
+ const list=document.body.dataset.page==='home'?matches.slice(0,4):matches;
  $('#product-grid').innerHTML=list.map(c=>'<article class="product-card enter"><div class="product-image" style="background:'+c.bg+'">'+productArt(c.name,c.color)+'</div><div class="product-info"><div><h3>'+c.name+'</h3><small>'+c.group+'</small></div><button class="add" data-add="'+c.name+'" aria-label="Add '+c.name+' to enquiry bag">'+icon('plus')+'</button></div></article>').join('');
 }
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;selected=b.dataset.filter;renderFilters();renderGrid();$('#filters [data-filter="'+selected+'"]').focus()});
@@ -57,9 +58,9 @@ $('#product-grid').addEventListener('click',e=>{
  bag[key]=Math.min(99,(bag[key]||0)+1);saveBag();updateCount();toast(StoreSizes.label(key)+' added to your bag');
 });
 const features=['Hoodies','Sneakers','Jeans'];
-function renderFeature(){const c=categories.find(x=>x.name===features[featured]);$('#hero-product').innerHTML='<div class="enter" style="width:100%;height:100%">'+productArt(c.name,c.color)+'</div>';$('#feature-name').textContent=c.name;$('.art-top span:last-child').textContent='0'+(featured+1)+' / 03'}
-$('#prev').addEventListener('click',()=>{featured=(featured+features.length-1)%features.length;renderFeature()});
-$('#next').addEventListener('click',()=>{featured=(featured+1)%features.length;renderFeature()});
+function renderFeature(){if(!$('#hero-product'))return;const c=categories.find(x=>x.name===features[featured]);$('#hero-product').innerHTML='<div class="enter" style="width:100%;height:100%">'+productArt(c.name,c.color)+'</div>';$('#feature-name').textContent=c.name;$('.art-top span:last-child').textContent='0'+(featured+1)+' / 03'}
+$('#prev')?.addEventListener('click',()=>{featured=(featured+features.length-1)%features.length;renderFeature()});
+$('#next')?.addEventListener('click',()=>{featured=(featured+1)%features.length;renderFeature()});
 const dialog=$('#bag-dialog');
 function priceFor(key){return categories.find(c=>c.name===StoreSizes.decode(key).name)?.priceMinor}
 function bagSummary(entries){
@@ -99,15 +100,8 @@ $('#checkout').addEventListener('click',()=>{
  const summary=bagSummary(entries);
  if(items)window.open(whatsappUrl('Hello RichDumash’s Clothing! I would like to enquire about:\n'+items+'\n'+(summary.complete?'Estimated total: ':'Known subtotal: ')+StorePricing.format(summary.total)+'\nPlease confirm availability, sizes and prices.'),'_blank','noopener,noreferrer');
 });
-$('#contact-whatsapp').href=whatsappUrl('Hello RichDumash’s Clothing! I would like to enquire about your collection.');
-$('#contact-whatsapp').target='_blank';$('#contact-whatsapp').rel='noopener noreferrer';
-for(const name of ['tiktok','snapchat']){const url=storeConfig[name];if(/^https:\/\//i.test(url)){const old=$('.socials [data-icon="'+name+'"]').closest('button');const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',name);a.innerHTML=icon(name);old.replaceWith(a)}}
-const menu=$('#menu-button'), nav=$('#mobile-nav');
-function closeMenu(){nav.hidden=true;menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu');menu.querySelector('[data-icon]').innerHTML=icon('menu')}
-menu.addEventListener('click',()=>{if(!nav.hidden){closeMenu();return}nav.hidden=false;menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Close menu');menu.querySelector('[data-icon]').innerHTML=icon('close')});
-nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
-document.addEventListener('click',e=>{if(!nav.hidden&&!nav.contains(e.target)&&!menu.contains(e.target))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){closeMenu();menu.focus()}});
-window.matchMedia('(min-width: 681px)').addEventListener('change',e=>{if(e.matches)closeMenu()});
+if($('#contact-whatsapp')){$('#contact-whatsapp').href=whatsappUrl('Hello RichDumash’s Clothing! I would like to enquire about your collection.');
+$('#contact-whatsapp').target='_blank';$('#contact-whatsapp').rel='noopener noreferrer';}
+for(const name of ['tiktok','snapchat']){const url=storeConfig[name];if(/^https:\/\//i.test(url)){const old=$('.socials [data-icon="'+name+'"]')?.closest('button');if(!old)continue;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',name);a.innerHTML=icon(name);old.replaceWith(a)}}
 $('#year').textContent=new Date().getFullYear();
 renderFilters();renderGrid();renderFeature();updateCount();
